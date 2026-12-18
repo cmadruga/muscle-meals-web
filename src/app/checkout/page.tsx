@@ -7,15 +7,19 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { normalizePhone } from '@/lib/address-validation'
 import { getUpcomingSunday, getNextSunday, formatDeliveryDate } from '@/lib/utils/delivery'
-import { getShippingStandard, getMembershipDiscounts } from '@/lib/db/settings'
+import { getShippingStandard, getMembershipDiscounts, getSalesEnabled } from '@/lib/db/settings'
+import { redirect } from 'next/navigation'
 
 export default async function CheckoutPage() {
-  const [pickupSpots, supabase, shippingStandard, membershipDiscounts] = await Promise.all([
+  const [pickupSpots, supabase, shippingStandard, membershipDiscounts, salesEnabled] = await Promise.all([
     getActivePickupSpots(),
     createClient(),
     getShippingStandard(),
     getMembershipDiscounts(),
+    getSalesEnabled(),
   ])
+
+  if (!salesEnabled) redirect('/menu')
 
   const { data: { user } } = await supabase.auth.getUser()
 
