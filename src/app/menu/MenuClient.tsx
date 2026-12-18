@@ -794,9 +794,9 @@ export default function MenuClient({
           </div>
           <div>
             <button
-              onClick={() => { if (totalQty > 0) router.push(isNextWeekMode ? '/checkout?mode=nextWeek' : '/checkout') }}
-              disabled={totalQty === 0}
-              style={{ width: '100%', padding: '15px 0', border: 0, borderRadius: 10, background: totalQty === 0 ? 'rgba(255,255,255,.07)' : C.orange, color: totalQty === 0 ? 'rgba(245,241,236,.3)' : '#17140f', font: `700 20px/1 ${F.display}`, letterSpacing: '.1em', textTransform: 'uppercase', cursor: totalQty === 0 ? 'not-allowed' : 'pointer', boxShadow: totalQty > 0 ? '0 8px 26px rgba(247,145,56,.24)' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}
+              onClick={() => { if (totalQty > 0 && effectiveSalesEnabled) router.push(isNextWeekMode ? '/checkout?mode=nextWeek' : '/checkout') }}
+              disabled={totalQty === 0 || !effectiveSalesEnabled}
+              style={{ width: '100%', padding: '15px 0', border: 0, borderRadius: 10, background: (totalQty === 0 || !effectiveSalesEnabled) ? 'rgba(255,255,255,.07)' : C.orange, color: (totalQty === 0 || !effectiveSalesEnabled) ? 'rgba(245,241,236,.3)' : '#17140f', font: `700 20px/1 ${F.display}`, letterSpacing: '.1em', textTransform: 'uppercase', cursor: (totalQty === 0 || !effectiveSalesEnabled) ? 'not-allowed' : 'pointer', boxShadow: (totalQty > 0 && effectiveSalesEnabled) ? '0 8px 26px rgba(247,145,56,.24)' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}
             >
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                 <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
@@ -1411,9 +1411,9 @@ export default function MenuClient({
               </div>
             )}
             <button
-              onClick={() => { if (totalQty > 0) setDrawerOpen(true) }}
-              disabled={totalQty === 0}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '15px 18px', border: 0, borderRadius: 12, background: totalQty === 0 ? 'rgba(247,145,56,.3)' : C.orange, cursor: totalQty === 0 ? 'not-allowed' : 'pointer' }}>
+              onClick={() => { if (totalQty > 0 && effectiveSalesEnabled) setDrawerOpen(true) }}
+              disabled={totalQty === 0 || !effectiveSalesEnabled}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '15px 18px', border: 0, borderRadius: 12, background: (totalQty === 0 || !effectiveSalesEnabled) ? 'rgba(247,145,56,.3)' : C.orange, cursor: (totalQty === 0 || !effectiveSalesEnabled) ? 'not-allowed' : 'pointer' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                 <span style={{ minWidth: 24, height: 24, padding: '0 6px', borderRadius: 12, background: 'rgba(23,20,15,.22)', color: '#17140f', font: `700 13px/24px ${F.body}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{totalQty}</span>
                 <span style={{ font: `700 20px/1 ${F.display}`, letterSpacing: '.1em', textTransform: 'uppercase', color: '#17140f' }}>Ver mi semana</span>
@@ -1556,6 +1556,34 @@ export default function MenuClient({
         />,
         document.body
       )}
+
+      {/* ── Ventas pausadas: modal bloqueador ── */}
+      {!effectiveSalesEnabled && mounted && createPortal(
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 9999,
+          background: 'rgba(10,9,8,0.93)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: '24px',
+        }}>
+          <div style={{
+            background: '#191614',
+            border: '1px solid rgba(239,68,68,.25)',
+            borderRadius: 20,
+            padding: '56px 48px',
+            textAlign: 'center',
+            maxWidth: 440,
+            width: '100%',
+          }}>
+            <div style={{ font: `700 48px/1 ${F.display}`, textTransform: 'uppercase', letterSpacing: '.06em', color: '#ef4444', marginBottom: 20 }}>
+              Ventas Pausadas
+            </div>
+            <div style={{ font: `400 16px/1.6 ${F.body}`, color: 'rgba(245,241,236,.55)' }}>
+              Volvemos pronto. Gracias por tu paciencia.
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </>
   )
 }
@@ -1608,7 +1636,7 @@ function MealCard({
           <span style={{ position: 'absolute', top: 9, left: 9, padding: '5px 10px', borderRadius: 5, background: 'rgba(0,0,0,.65)', font: `700 10px/1 ${F.body}`, letterSpacing: '.12em', textTransform: 'uppercase', color: C.text }}>
             Agotado
           </span>
-        ) : hasQty ? (
+        ) : hasQty && salesEnabled ? (
           <div
             onClick={e => e.stopPropagation()}
             style={{ position: 'absolute', top: 9, right: 9, display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 9, background: 'rgba(12,10,9,.86)', border: '1px solid rgba(247,145,56,.5)', zIndex: 1 }}>
