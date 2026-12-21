@@ -259,8 +259,8 @@ export default function MenuClient({
   )
   const isNextWeekMode = inCriticalPeriod && orderMode === 'nextWeek'
 
-  // Modal de selección — solo se muestra una vez al abrir la página en período crítico
-  const [showModeModal, setShowModeModal] = useState(inCriticalPeriod)
+  // Modal de selección — solo se muestra en período crítico cuando las ventas están activas
+  const [showModeModal, setShowModeModal] = useState(inCriticalPeriod && salesEnabled)
   function chooseModeAndClose(mode: 'thisWeek' | 'nextWeek') {
     setOrderMode(mode)
     if (mode === 'thisWeek') {
@@ -280,7 +280,7 @@ export default function MenuClient({
   // Props efectivos según el modo elegido
   const effectiveSoldOut    = isNextWeekMode ? [] : soldOut
   const effectiveStockLimits = isNextWeekMode ? {} : stockLimits
-  const effectiveSalesEnabled = isNextWeekMode ? true : salesEnabled
+  const effectiveSalesEnabled = salesEnabled
 
   const allSizes = [
     ...sizes,
